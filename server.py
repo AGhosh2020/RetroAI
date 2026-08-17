@@ -23,7 +23,7 @@ LINE_WIDTH = 78
 
 TERMINAL_WIDTH = 80
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 MODEL=""
 
@@ -226,6 +226,8 @@ def ask_llm(prompt, history, model):
     
     except requests.exceptions.HTTPError as e:
          logging.exception(f"HTTP {e.response.status_code}")
+         if DEBUG:
+             print(e)
          if e.response.status_code == 400:
             return (
                 "INVALID_MODEL",
@@ -246,8 +248,10 @@ def ask_llm(prompt, history, model):
             )
                  
          
-    except requests.exceptions.Timeout:
+    except requests.exceptions.Timeout as t:
         logging.exception("LM Studio request timed out")
+        if DEBUG:
+                print(t)
         return (
                 "TIMEOUT",
                 "",
@@ -257,8 +261,10 @@ def ask_llm(prompt, history, model):
                 0
             )
 
-    except Exception:
+    except Exception as uie:
         logging.exception("Unexpected internal error")
+        if DEBUG:
+                print(uie)
         return (
             "ERROR",
             "",
@@ -286,7 +292,9 @@ def get_models():
 
         return models
 
-    except Exception:
+    except Exception as e:
+        if DEBUG:
+            print(e)
         return None
     
 def model_page(models, page, current_model):
@@ -787,8 +795,10 @@ async def shell(reader, writer):
                                     f"\r\nTotal Tokens      : {total_tokens}\r\n"
                                 )
 
-                    except Exception:
+                    except Exception as e:
                         logging.exception("Unexpected error in shell()")
+                        if DEBUG:
+                            print(e)
                         writer.write(
                                     "\r\n"
                                     "ERROR:\r\n"
@@ -816,6 +826,8 @@ class FixHelpFormatter(argparse.RawDescriptionHelpFormatter):
 
 
 async def main():
+    global DEBUG
+
     parser = argparse.ArgumentParser(
         usage="server.py [OPTIONS]",
         description="RetroAI Local BBS with LM Studio over Telnet.",
@@ -881,6 +893,8 @@ async def main():
     )
 
     args = parser.parse_args()
+
+    DEBUG = args.debug
 
     if not (1 <= args.lm_port <= 65535):
         parser.error("--lm-port must be between 1 and 65535")
@@ -949,6 +963,9 @@ async def main():
     print(f"\nRetroAI running on Telnet port {TELNET_PORT}")
     print("\nAPI key authentication is optional.")
     print("\nNever expose the API key in shared command histories or logs.")
+    if DEBUG:
+        print("\nDebug Enabled")
+
     await server.wait_closed()
 
 
