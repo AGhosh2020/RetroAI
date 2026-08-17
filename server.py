@@ -213,8 +213,10 @@ def ask_llm(prompt, history, model):
             total_tokens
         )
 
-    except requests.exceptions.ConnectionError:
+    except requests.exceptions.ConnectionError as ce:
         logging.exception("LM Studio connection failed")
+        if DEBUG:
+            print(ce)
         return (
             "OFFLINE",
             "",
