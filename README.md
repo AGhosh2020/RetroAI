@@ -1,44 +1,89 @@
 # RetroAI
 
-RetroAI is a retro-style AI BBS server for Telnet clients. It provides a text-based interface for selecting AI models, entering AI chat mode, viewing server information, and using locally hosted AI models through LM Studio.
+RetroAI is a retro-style AI BBS server for Telnet clients. It provides a
+text-based interface for selecting AI models, entering AI chat mode,
+configuring model sampling parameters, viewing server information, and
+using locally hosted AI models through LM Studio.
 
-The interface is designed to work with modern systems while retaining compatibility with simple and vintage-style Telnet environments.
+The interface is designed to work with modern systems while retaining
+compatibility with simple and vintage-style Telnet environments.
 
-![RetroAI running through Telnet](docs/screenshots/retroai-current-version.png)
+## Screenshots
+
+### RetroAI on modern Windows
+
+![RetroAI server terminal](docs/screenshots/modern-windows-server-terminal.png)
+
+### Windows 95
+
+RetroAI running through the Windows 95 Microsoft Telnet Client in 86Box.
+
+![RetroAI Windows 95 model selection](docs/screenshots/windows-95-model-selection.png)
+
+![RetroAI Windows 95 chat](docs/screenshots/windows-95-chat.png)
+
+### MS-DOS 6.22
+
+RetroAI running through mTCP Telnet in an MS-DOS 6.22 environment in 86Box.
+
+![RetroAI MS-DOS chat](docs/screenshots/msdos-chat.png)
+
+![RetroAI MS-DOS model selection](docs/screenshots/msdos-model-selection.png)
+
+### LM Studio configuration
+
+![LM Studio Engine Protocol](docs/screenshots/lm-studio-engine-protocol.png)
+
+![LM Studio different port configuration](docs/screenshots/different-port-number.png)
 
 ## Current Release
 
-**RetroAI v1.0.1**
+**RetroAI v2.0.0**
 
-v1.0.1 is a minor patch release following the initial public release, v1.0.0.
+v2.0.0 is a major release that expands RetroAI beyond the original LM
+Studio integration and adds additional configuration and multi-user
+capabilities.
 
-### v1.0.1 changes
+The detailed `README-2.0.0.md` is provided separately with the
+**v2.0.0 GitHub release** for users downloading that release from the
+GitHub Releases section. It is not required for normal use of the
+project.
 
-- Fixed the `--debug` command-line option so debug mode is correctly enabled.
-- Debug status is correctly reported by the server.
-- Debug output continues to provide raw LM Studio JSON and model thinking/reasoning output when available.
-- No changes to the core BBS interface or normal operation.
+## v2.0.0 highlights
 
-The screenshots documenting the original BBS interface were captured with **RetroAI v1.0.0**. They are retained as documentation of the initial public release and are not being presented as v1.0.1 screenshots.
-
-## Features
-
-- Retro-style Telnet BBS interface
-- AI model discovery and paginated model selection
-- AI chat mode
-- `INFO` command for server and configuration information
-- Configurable sampling temperature
-- Configurable maximum output tokens
-- Optional LM Studio API key authentication
-- Configurable LM Studio host and API port
-- Configurable Telnet listening port
-- Debug mode with raw JSON and model thinking/reasoning output when available
-- Server-side debug reporting of exceptions to the terminal running RetroAI
-- ASCII-oriented terminal output
-- Works with modern Telnet clients and vintage-style Telnet environments
-- GNU General Public License v3
+- Native LM Studio API support.
+- OpenAI-compatible API support.
+- Streaming AI responses.
+- Model thinking/reasoning output when available.
+- Multiple simultaneous Telnet users.
+- Maximum user limit of 10 by default.
+- Optional unlimited-user mode with `--allow-unlimited-users`.
+- Configurable temperature.
+- Configurable maximum output tokens.
+- Configurable Top-P, Top-K, Min-P, and Repeat Penalty where supported.
+- ASCII terminal encoding by default.
+- Optional UTF-8 terminal encoding with `--encoding utf-8`.
+- Optional LM Studio API-key authentication.
+- Configurable LM Studio host and API port.
+- Configurable RetroAI Telnet listening port.
+- Debug mode with diagnostic output and raw API JSON.
+- Error-only logging to `retroai.log`.
+- IPv4 validation for the LM Studio host.
+- Per-client connection handling and server-side IP-aware error logging.
+- Retro-style BBS commands including `HELP`, `INFO`, `CONFIG`, `LOAD`,
+  `CHAT`, `NODES`, `RESET`, `CLEAR`, `UNLOAD`, `DATETIME`, and `QUIT`.
+- GNU General Public License v3.
 
 ## Requirements
+
+### Tested versions
+
+RetroAI v2.0.0 has been tested with:
+
+```text
+LM Studio 0.4.22 (Build 1)
+Python 3.13.14
+```
 
 RetroAI requires Python 3 and these third-party packages:
 
@@ -55,111 +100,41 @@ A virtual environment is recommended, but it is not required.
 
 ### Windows
 
-Create a virtual environment:
-
 ```text
 python -m venv .venv
-```
-
-Activate it:
-
-```text
 .venv\Scripts\activate
-```
-
-Install dependencies:
-
-```text
 python -m pip install -r requirements.txt
-```
-
-Run RetroAI:
-
-```text
 python server.py
 ```
 
 ### Linux
 
-Create a virtual environment:
-
 ```text
 python3 -m venv .venv
-```
-
-Activate it:
-
-```text
 source .venv/bin/activate
-```
-
-Install dependencies:
-
-```text
 python -m pip install -r requirements.txt
-```
-
-Run RetroAI:
-
-```text
 python server.py
 ```
 
 ### macOS
 
-Create a virtual environment:
-
 ```text
 python3 -m venv .venv
-```
-
-Activate it:
-
-```text
 source .venv/bin/activate
-```
-
-Install dependencies:
-
-```text
-python -m pip install -r requirements.txt
-```
-
-Run RetroAI:
-
-```text
-python server.py
-```
-
-### Without a virtual environment
-
-A virtual environment is optional. The dependencies can also be installed directly:
-
-```text
 python -m pip install -r requirements.txt
 python server.py
 ```
 
 Do not commit `.venv` or `venv` to Git.
 
-## requirements.txt
-
-The repository includes:
-
-```text
-requests
-telnetlib3
-```
-
-Install them with:
-
-```text
-python -m pip install -r requirements.txt
-```
-
 ## LM Studio
 
-RetroAI v1.0.1 currently connects to LM Studio through its **OpenAI-compatible API**.
+RetroAI supports two API modes:
+
+- `lmstudio_api` — LM Studio's native API.
+- `openai_compatible_api` — LM Studio's OpenAI-compatible Responses API.
+
+If `--api-mode` is omitted, RetroAI uses `lmstudio_api` by default.
 
 By default, RetroAI expects LM Studio at:
 
@@ -167,13 +142,14 @@ By default, RetroAI expects LM Studio at:
 127.0.0.1:1234
 ```
 
-For LM Studio running on another computer on the local network:
+For LM Studio running on another computer:
 
 ```text
 python server.py --lm-host 192.168.1.50 --lm-port 1234
 ```
 
-Make sure the LM Studio Local Server is configured to accept LAN connections and that the firewall allows the LM Studio API port.
+Make sure the LM Studio Local Server is configured to accept LAN
+connections and that the firewall allows the LM Studio API port.
 
 RetroAI's Telnet server listens on:
 
@@ -181,98 +157,36 @@ RetroAI's Telnet server listens on:
 0.0.0.0:23
 ```
 
-by default. Make sure the firewall allows the RetroAI Telnet port.
+by default.
 
-For users, the `INFO` screen displays the actual local Telnet address used by the current connection rather than the bind address `0.0.0.0`.
+Make sure the firewall allows the RetroAI Telnet port.
 
-### LM Studio example
+### API mode
 
-![LM Studio Local Server](docs/screenshots/lm-studio-local-server.png)
+Native LM Studio API:
+
+```text
+python server.py --api-mode lmstudio_api
+```
+
+OpenAI-compatible API:
+
+```text
+python server.py --api-mode openai_compatible_api
+```
 
 ## API key
 
-LM Studio API authentication is optional.
+API-key authentication is optional.
 
-When authentication is enabled:
+When the selected LM Studio server requires authentication:
 
 ```text
 python server.py --api-key YOUR_API_KEY
 ```
 
-Never publish a real API key in GitHub, screenshots, command history, or logs.
-
-## Logging and Troubleshooting
-
-RetroAI writes error logs to a file named:
-
-```text
-retroai.log
-```
-
-The log file is created in the same directory as `server.py`.
-
-RetroAI currently records **ERROR-level events and exceptions** rather than normal BBS activity. The logging format is:
-
-```text
-timestamp | log level | message
-```
-
-### Debug mode and server-side exception reporting
-
-Debug mode is intended for the person running the RetroAI server, not for the Telnet user.
-
-Start RetroAI with:
-
-```text
-python server.py --debug
-```
-
-When debug mode is enabled, caught exception details are also reported to the **server-side console**. This helps the person running RetroAI diagnose problems while the Telnet client receives a short, user-facing error message.
-
-Debug mode also enables additional diagnostic output such as raw LM Studio JSON and model thinking/reasoning output when available.
-
-Errors are still written to `retroai.log` through the normal logging system. Debug mode therefore provides immediate server-side diagnostic output while the log provides a persistent record for troubleshooting.
-
-Examples of errors recorded by RetroAI include:
-
-- LM Studio connection failures
-- HTTP errors returned by the LM Studio API
-- LM Studio request timeouts
-- Unexpected internal errors
-- Unexpected errors while handling a Telnet session
-
-When an error occurs, the Telnet client receives a short user-facing error message and is directed to `retroai.log` for details. The server log can contain the Python exception traceback needed for troubleshooting.
-
-When `--debug` is enabled, RetroAI also reports exceptions directly to the **server-side terminal** running the program. This is intended for development and troubleshooting and allows the operator to see exceptions while the server is running.
-
-For example:
-
-```text
-ERROR:
-Cannot connect to LM Studio.
-Verify the Local Server is running.
-See retroai.log for details.
-```
-
-Check `retroai.log` when diagnosing connection, API, timeout, or unexpected server errors.
-
-If the RetroAI Telnet port is already in use, RetroAI stops cleanly and reports the conflict instead of displaying a raw Python traceback. The message identifies the port and suggests selecting another port with `--telnet-port`, for example:
-
-```text
-ERROR: Unable to start the RetroAI Telnet server.
-Port 23 is already in use.
-Another RetroAI instance or another application
-may already be using this Telnet port.
-
-Choose another port with --telnet-port, for example:
-  python server.py --telnet-port 2323
-
-RetroAI stopped.
-```
-
-This usually means another RetroAI instance or another application is already listening on that port.
-
-**Security note:** Do not publish `retroai.log` if it contains sensitive information from your environment. Also do not expose API keys in logs, command history, screenshots, or GitHub issues.
+Never publish a real API key in GitHub, screenshots, command history, or
+logs.
 
 ## Command-line usage
 
@@ -288,15 +202,11 @@ Run normally:
 python server.py
 ```
 
-Enable debug output and server-side exception reporting:
+Enable debug output:
 
 ```text
 python server.py --debug
 ```
-
-When `--debug` is enabled, the RetroAI server reports caught exception details to the console of the machine running `server.py`. The Telnet client is not shown the internal exception details.
-
-Debug mode also enables additional diagnostic output, including raw LM Studio JSON and model thinking/reasoning output when available.
 
 Set temperature:
 
@@ -304,13 +214,11 @@ Set temperature:
 python server.py --temperature 0.7
 ```
 
-Set a maximum output-token limit:
+Set maximum output tokens:
 
 ```text
-python server.py --max-tokens 2048
+python server.py --max-tokens 4096
 ```
-
-When `--max-tokens` is omitted, RetroAI leaves the setting unset so the selected model/backend can determine its default.
 
 Use a different LM Studio host and port:
 
@@ -324,13 +232,43 @@ Use a different Telnet port:
 python server.py --telnet-port 2323
 ```
 
+Use unlimited Telnet users:
+
+```text
+python server.py --allow-unlimited-users
+```
+
+By default, RetroAI allows a maximum of 10 connected users.
+
+Use UTF-8 instead of the default ASCII encoding:
+
+```text
+python server.py --encoding utf-8
+```
+
+Select the API mode:
+
+```text
+python server.py --api-mode lmstudio_api
+python server.py --api-mode openai_compatible_api
+```
+
 Combine options:
 
 ```text
 python server.py --lm-host 192.168.1.50 \
     --lm-port 1234 \
     --telnet-port 2323 \
+    --api-mode openai_compatible_api \
+    --encoding utf-8 \
     --api-key YOUR_API_KEY
+```
+
+Enable unlimited users with the OpenAI-compatible API:
+
+```text
+python server.py --api-mode openai_compatible_api \
+    --allow-unlimited-users
 ```
 
 ## BBS commands
@@ -338,198 +276,200 @@ python server.py --lm-host 192.168.1.50 \
 Once connected through Telnet:
 
 ```text
-HELP    - Show available commands.
-INFO    - Show RetroAI server information and configuration.
-MODEL   - Select an AI model.
-CHAT    - Enter AI chat mode.
-UNLOAD  - Unload the current AI model.
-CLEAR   - Clear the screen and conversation history.
-TIME    - Show the current server date and time.
-QUIT    - Disconnect from RetroAI.
+HELP      - Show available commands.
+INFO      - Show RetroAI server information and configuration.
+CONFIG    - Configure model sampling and chat settings.
+LOAD      - Select and load an AI model.
+CHAT      - Enter AI chat mode.
+NODES     - Show connected Telnet users.
+RESET     - Reset chat/model configuration values.
+CLEAR     - Clear the screen and conversation history.
+UNLOAD    - Unload the current AI model.
+DATETIME  - Show the current server date and time.
+QUIT      - Disconnect from RetroAI.
 ```
 
-### Model selection
+## Streaming
 
-The `MODEL` command displays available models in pages.
+RetroAI supports streaming AI responses. Text is displayed as it is
+received rather than waiting for the entire response to finish.
+
+Where the selected API/model provides it, RetroAI can also display
+thinking/reasoning output and generation statistics.
+
+If a stream terminates unexpectedly after useful thinking or answer text
+has already been received, RetroAI attempts to preserve the received
+content rather than discarding it solely because the stream did not
+complete normally.
+
+Statistics are only available when the API provides them.
+
+## Configuration
+
+The Telnet `CONFIG` menu can configure:
+
+- Temperature.
+- Maximum output tokens.
+- Top-P.
+- Top-K.
+- Min-P.
+- Repeat Penalty.
+- Thinking/reasoning display where supported.
+
+Some sampling parameters are backend/model dependent. If the selected
+model or API rejects a value, RetroAI reports that the setting was not
+changed.
+
+## Multiple users
+
+RetroAI supports multiple simultaneous Telnet users.
+
+The default maximum is:
 
 ```text
-N          Next page
-P          Previous page
-Number     Select a model
-Q          Quit model selection
+10 users
 ```
-
-Selecting another model clears the current conversation history.
-
-### Chat
-
-Enter:
-
-```text
-CHAT
-```
-
-to enter AI chat mode.
 
 Use:
 
 ```text
-EXIT
+python server.py --allow-unlimited-users
 ```
 
-to return to the main menu.
+to remove the configured user limit.
 
-## INFO
+Each Telnet connection has its own client/session state.
 
-The `INFO` command displays:
+## Logging and troubleshooting
 
-- RetroAI version
-- Author
-- Python version
-- Telnet address used by the current connection
-- Temperature
-- Maximum-token setting
-- Selected model
-- LM Studio API endpoint
-- API-key configuration status
-- Debug status
-
-Example:
+RetroAI writes error logs to:
 
 ```text
-RetroAI Information
-
-Version          : 1.0.1
-Author           : Aniruddha Ghosh
-Python Version   : 3.13.14
-Telnet Address   : 192.168.1.13:23
-Temperature      : 0.7
-Max Tokens       : MODEL DEFAULT
-Model Selected   : NONE SELECTED
-LM Studio API    : 192.168.1.13:1234
-API Key          : NOT CONFIGURED
-Debug            : DISABLED
+retroai.log
 ```
 
-When RetroAI is started with:
+The log file is created only when an error is actually logged.
+
+Debug mode is intended for the person running the RetroAI server:
 
 ```text
 python server.py --debug
 ```
 
-the server reports:
+Debug mode can report additional diagnostic information such as raw API
+JSON and model thinking/reasoning output when available.
 
-```text
-Debug Enabled
-```
+Never publish API keys or sensitive information from `retroai.log`.
 
-and exceptions encountered by the server are also printed to the server-side terminal when debug handling is active.
+## Known issues
 
-The `INFO` command reports:
+### Model compatibility
 
-```text
-Debug            : ENABLED
-```
+Some AI models may not work correctly with RetroAI's terminal interface
+or may not work at all.
 
-## Demo
+Model behavior, supported sampling parameters, reasoning output,
+streaming behavior, and API compatibility can vary between models.
+RetroAI cannot guarantee that every model will behave correctly.
 
-The demo video shows **RetroAI v1.0.0**, the initial public release.
+### LM Studio Engine Protocol
 
-The current release is **RetroAI v1.0.1**. The demo does not show v1.0.1, because v1.0.1 is a minor patch release focused on fixing the debug-mode issue. The v1.0.0 demo remains representative of the main RetroAI BBS functionality.
+It is recommended to **disable LM Studio Engine Protocol** when using
+RetroAI.
 
-The demo covers the default RetroAI configuration, including:
+During testing, enabling LM Studio Engine Protocol caused some models
+to behave incorrectly or fail to work through RetroAI.
 
-- LM Studio Local Server settings
-- Windows 11
-- Python
-- RetroAI server
-- Windows 11 Telnet Client
-- Connecting to RetroAI over Telnet
-- Model selection and AI chat
+If a model does not work as expected, disable LM Studio Engine Protocol
+in LM Studio and try again.
 
-**YouTube:** https://www.youtube.com/watch?v=JtjWxA0q-mc
+### Microsoft Telnet Client on Windows 10/11
 
-The demonstration uses the default RetroAI settings unless otherwise shown in the video.
+The Microsoft Telnet Client available as an optional Windows feature on
+Windows 10/11 may not work correctly with RetroAI in some configurations.
+
+In particular, problems may occur when:
+
+- RetroAI's Telnet server is running on computer X.
+- The Microsoft Telnet Client is running on computer Y.
+- Computer Y connects to the RetroAI Telnet server on computer X.
+
+This client has caused compatibility problems during testing.
+
+The Telnet client versions/behavior on Windows XP, Vista, 7, 8, and 8.1
+have not been fully documented or tested for this project, so RetroAI
+does not make a compatibility claim for those versions.
+
+### Windows 95/98 Telnet Client
+
+Based on testing, the Microsoft Telnet Client on Windows 95/98 did not
+show the same issue observed with the optional Microsoft Telnet Client
+on modern Windows 10/11.
+
+Windows 95/98 testing was performed in 86Box.
+
+### Vintage Telnet environments
+
+RetroAI has been tested with vintage-style Telnet environments, but
+compatibility is not guaranteed for every Telnet client or terminal
+configuration.
 
 ## Tested and documented environments
 
-### Windows 11 + Telnet
-
-The application has been tested using Telnet from Windows 11. The screenshots below document the live BBS interface, model selection, and AI chat.
-
-![Windows 11 Telnet welcome screen](docs/screenshots/windows11-telnet-info-model.png)
-
-![Windows 11 Telnet model selection and chat](docs/screenshots/windows11-telnet-model-chat.png)
-
-![Windows 11 Telnet chat answer](docs/screenshots/windows11-telnet-chat-answer.png)
-
 ### Windows 95 RTM + Microsoft Telnet Client
 
-RetroAI has also been documented running through the Microsoft Telnet Client included with Windows 95 RTM.
-
-**These screenshots were running in 86Box.**
-
-![Windows 95 RTM RetroAI welcome screen](docs/screenshots/windows95-welcome.png)
-
-![Windows 95 Microsoft Telnet Client](docs/screenshots/windows95-telnet-about.png)
-
-![Windows 95 RetroAI model selection](docs/screenshots/windows95-model-selection.png)
-
-![Windows 95 RetroAI chat start](docs/screenshots/windows95-chat-start.png)
-
-![Windows 95 RetroAI chat answer](docs/screenshots/windows95-chat-answer.png)
+RetroAI has been documented running through the Microsoft Telnet Client
+included with Windows 95 RTM in 86Box.
 
 ### MS-DOS 6.22 + mTCP Telnet
 
-RetroAI has also been documented running through MS-DOS 6.22 using mTCP Telnet.
+RetroAI has been documented running through MS-DOS 6.22 using mTCP
+Telnet in 86Box.
 
-**These screenshots were running in 86Box.**
+### Modern Windows + PuTTY
 
-![MS-DOS 6.22 + mTCP Telnet connection](docs/screenshots/msdos622-mtcp-connect.png)
+RetroAI has also been tested using PuTTY as a Telnet client on a modern
+Windows system.
 
-![MS-DOS 6.22 RetroAI welcome screen](docs/screenshots/msdos622-welcome.png)
+The Windows 95 and MS-DOS demonstration environments use an emulated
+56,000-bps Hayes-compatible modem and SLIP networking in 86Box. This is
+part of the retro networking environment used for the demonstration,
+not a requirement of RetroAI itself.
 
-![MS-DOS 6.22 RetroAI model selection](docs/screenshots/msdos622-model-selection.png)
+## Demo
 
-![MS-DOS 6.22 RetroAI model selection page 3](docs/screenshots/msdos622-model-selection-page3.png)
+The v2.0.0 demonstration video shows RetroAI running with modern and
+vintage-style Telnet clients, multiple users, LM Studio, and the
+OpenAI-compatible API.
 
-![MS-DOS 6.22 RetroAI chat start](docs/screenshots/msdos622-chat-start.png)
+The demonstration includes:
 
-![MS-DOS 6.22 RetroAI chat answer](docs/screenshots/msdos622-chat-answer.png)
+- RetroAI v2.0.0.
+- LM Studio.
+- RetroAI Telnet server.
+- PuTTY.
+- Windows 95 in 86Box using the Microsoft Telnet Client.
+- MS-DOS 6.22 in 86Box using mTCP Telnet.
+- Multiple Telnet users.
+- Same and different AI models.
+- Streaming responses.
+- LM Studio API.
+- OpenAI-compatible API.
+- Default RetroAI settings.
 
-## Screenshot version note
+**YouTube:** https://www.youtube.com/watch?v=0zUEdi5PQGc
 
-The Windows 95 RTM and MS-DOS 6.22 screenshots, along with the documented Windows 11 screenshots above, were captured for the **RetroAI v1.0.0 initial public release**.
+The demonstration uses the default RetroAI settings unless otherwise
+shown in the video.
 
-They are intentionally retained in the README as historical documentation of v1.0.0. **They should not be interpreted as v1.0.1 screenshots.**
+## Release documentation
 
-The v1.0.1 update is a small maintenance release focused on fixing the debug-mode issue.
+The main `README.md` is the current project documentation.
 
-## 86Box note
-
-The Windows 95 and MS-DOS 6.22 screenshots in this README are running in 86Box. They document RetroAI operating through vintage-era Telnet client software in an emulated environment.
-
-The Windows 11 screenshots are from a modern native Windows environment and are not presented as 86Box tests.
-
-## Current API architecture
-
-The current v1.0.1 implementation uses LM Studio's **OpenAI-compatible API**.
-
-A future version is planned to migrate RetroAI from the OpenAI-compatible integration to the **native LM Studio API**.
-
-This migration is planned for a future release and is not part of v1.0.1.
-
-## Possible Future Improvements
-
-Possible future improvements may include:
-
-- Multiple simultaneous users on the local network
-- User/session logging and connection logging
-- Improved multi-user BBS session management
-- Migration from the current OpenAI-compatible API integration to the native LM Studio API
-- Additional BBS administration features
-
-These are possible future improvements, not commitments to a particular release schedule.
+For the v2.0.0 release, a separate `README-2.0.0.md` is included with
+the **GitHub v2.0.0 release download**. This release README documents
+that specific version and is intended for users downloading v2.0.0
+from the GitHub Releases section.
 
 ## Project
 
