@@ -208,18 +208,6 @@ Enable debug output:
 python server.py --debug
 ```
 
-Set temperature:
-
-```text
-python server.py --temperature 0.7
-```
-
-Set maximum output tokens:
-
-```text
-python server.py --max-tokens 4096
-```
-
 Use a different LM Studio host and port:
 
 ```text
