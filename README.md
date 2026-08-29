@@ -14,6 +14,19 @@ compatibility with simple and vintage-style Telnet environments.
 
 ![RetroAI server terminal](docs/screenshots/modern-windows-server-terminal.png)
 
+
+### Windows 10/11 + PuTTY
+
+RetroAI has also been tested using PuTTY as a Telnet client on Windows 10/11.
+
+![RetroAI Windows 10/11 PuTTY model selection](docs/screenshots/windows-10-11-putty-model-selection.png)
+
+![RetroAI Windows 10/11 PuTTY model loading](docs/screenshots/windows-10-11-putty-model-loading.png)
+
+![RetroAI Windows 10/11 PuTTY thinking](docs/screenshots/windows-10-11-putty-thinking.png)
+
+![RetroAI Windows 10/11 PuTTY chat](docs/screenshots/windows-10-11-putty-chat.png)
+
 ### Windows 95
 
 RetroAI running through the Windows 95 Microsoft Telnet Client in 86Box.
@@ -62,7 +75,7 @@ project.
 - Configurable maximum output tokens.
 - Configurable Top-P, Top-K, Min-P, and Repeat Penalty where supported.
 - ASCII terminal encoding by default.
-- Optional UTF-8 terminal encoding with `--encoding utf-8`.
+`--encoding {ascii,utf-8}` — Select terminal/output encoding (default: `ascii`).
 - Optional LM Studio API-key authentication.
 - Configurable LM Studio host and API port.
 - Configurable RetroAI Telnet listening port.
@@ -190,6 +203,11 @@ logs.
 
 ## Command-line usage
 
+Only server-level options are configured from the command line. Model
+sampling parameters such as temperature, maximum output tokens, Top-P,
+Top-K, Min-P, and Repeat Penalty are configured through the Telnet
+`CONFIG` menu and are not global command-line arguments.
+
 Show help:
 
 ```text
@@ -206,18 +224,6 @@ Enable debug output:
 
 ```text
 python server.py --debug
-```
-
-Set temperature:
-
-```text
-python server.py --temperature 0.7
-```
-
-Set maximum output tokens:
-
-```text
-python server.py --max-tokens 4096
 ```
 
 Use a different LM Studio host and port:
