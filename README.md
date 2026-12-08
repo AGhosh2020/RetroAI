@@ -10,59 +10,136 @@ compatibility with simple and vintage-style Telnet environments.
 
 ## Screenshots
 
-### RetroAI on modern Windows
+### RetroAI server
 
-![RetroAI server terminal](docs/screenshots/modern-windows-server-terminal.png)
+RetroAI v2.0.1 running on Windows, macOS and Fedora Linux.
 
+![RetroAI server on Windows](docs/screenshots/server-windows.png)
+
+![RetroAI server on macOS Tahoe 26](docs/screenshots/server-macos.png)
+
+![RetroAI server on Fedora Linux with a different Telnet port](docs/screenshots/server-fedora-telnet-port-2323.png)
+
+### LM Studio
+
+Tested with LM Studio 0.4.30 (Build 2).
+
+![LM Studio version](docs/screenshots/lm-studio-version.png)
+
+![LM Studio Local Server](docs/screenshots/lm-studio-model-server.png)
+
+![LM Studio Engine Protocol disabled](docs/screenshots/lm-studio-engine-protocol.png)
 
 ### Windows 10/11 + PuTTY
 
 RetroAI has also been tested using PuTTY as a Telnet client on Windows 10/11.
 
-![RetroAI Windows 10/11 PuTTY model selection](docs/screenshots/windows-10-11-putty-model-selection.png)
+![RetroAI PuTTY welcome](docs/screenshots/putty-welcome.png)
 
-![RetroAI Windows 10/11 PuTTY model loading](docs/screenshots/windows-10-11-putty-model-loading.png)
+![RetroAI PuTTY information](docs/screenshots/putty-info.png)
 
-![RetroAI Windows 10/11 PuTTY thinking](docs/screenshots/windows-10-11-putty-thinking.png)
+![RetroAI PuTTY model selection](docs/screenshots/putty-model-selection.png)
 
-![RetroAI Windows 10/11 PuTTY chat](docs/screenshots/windows-10-11-putty-chat.png)
+![RetroAI PuTTY chat](docs/screenshots/putty-chat.png)
+
+### Windows 11 + Microsoft Telnet Client
+
+The deprecated Microsoft Telnet Client on Windows 11 (see
+[Known issues](#known-issues)).
+
+![RetroAI Windows 11 Telnet connect](docs/screenshots/ms-telnet-win11-connect.png)
+
+![RetroAI Windows 11 Telnet welcome](docs/screenshots/ms-telnet-win11-welcome.png)
+
+![RetroAI Windows 11 Telnet information](docs/screenshots/ms-telnet-win11-info.png)
+
+![RetroAI Windows 11 Telnet chat](docs/screenshots/ms-telnet-win11-chat.png)
+
+### Fedora Linux + Telnet
+
+![RetroAI Fedora Linux Telnet connect](docs/screenshots/fedora-telnet-connect.png)
+
+![RetroAI Fedora Linux Telnet model selection](docs/screenshots/fedora-telnet-model-selection.png)
+
+![RetroAI Fedora Linux Telnet chat](docs/screenshots/fedora-telnet-chat.png)
+
+![RetroAI Fedora Linux Telnet configuration and help](docs/screenshots/fedora-telnet-config-help.png)
+
+### macOS Tahoe 26 + GTelnet
+
+![RetroAI macOS GTelnet connect](docs/screenshots/macos-gtelnet-connect.png)
+
+![RetroAI macOS GTelnet model selection](docs/screenshots/macos-gtelnet-model-selection.png)
+
+![RetroAI macOS GTelnet chat](docs/screenshots/macos-gtelnet-chat.png)
+
+![RetroAI macOS GTelnet unload](docs/screenshots/macos-gtelnet-unload.png)
 
 ### Windows 95
 
-RetroAI running through the Windows 95 Microsoft Telnet Client in 86Box.
+RetroAI running through the Windows 95 Microsoft Telnet Client in 86Box (LAN network).
+
+![RetroAI Windows 95 welcome](docs/screenshots/windows-95-welcome.png)
+
+![RetroAI Windows 95 Telnet version](docs/screenshots/windows-95-about-telnet.png)
 
 ![RetroAI Windows 95 model selection](docs/screenshots/windows-95-model-selection.png)
 
 ![RetroAI Windows 95 chat](docs/screenshots/windows-95-chat.png)
 
+![RetroAI Windows 95 nodes](docs/screenshots/windows-95-nodes.png)
+
 ### MS-DOS 6.22
 
-RetroAI running through mTCP Telnet in an MS-DOS 6.22 environment in 86Box.
+RetroAI running through mTCP Telnet in an MS-DOS 6.22 environment in 86Box (9600 bps).
 
-![RetroAI MS-DOS chat](docs/screenshots/msdos-chat.png)
+![RetroAI MS-DOS connect](docs/screenshots/msdos-connect.png)
+
+![RetroAI MS-DOS welcome](docs/screenshots/msdos-welcome.png)
 
 ![RetroAI MS-DOS model selection](docs/screenshots/msdos-model-selection.png)
 
-### LM Studio configuration
+![RetroAI MS-DOS chat](docs/screenshots/msdos-chat.png)
 
-![LM Studio Engine Protocol](docs/screenshots/lm-studio-engine-protocol.png)
-
-![LM Studio different port configuration](docs/screenshots/different-port-number.png)
+![RetroAI MS-DOS unload](docs/screenshots/msdos-unload.png)
 
 ## Current Release
 
-**RetroAI v2.0.0**
+**RetroAI v2.0.1**
 
-v2.0.0 is a major release that expands RetroAI beyond the original LM
-Studio integration and adds additional configuration and multi-user
-capabilities.
+v2.0.1 is a bug-fix release. It does not add new features.
 
-The detailed `README-2.0.0.md` is provided separately with the
-**v2.0.0 GitHub release** for users downloading that release from the
-GitHub Releases section. It is not required for normal use of the
-project.
+### v2.0.1 bug fixes
 
-## v2.0.0 highlights
+- Fixed the text cursor and input problems on the Windows 95/98 Microsoft
+  Telnet Client and mTCP Telnet caused by the NUL byte that Telnet clients
+  send after Enter (CR+NUL).
+- Fixed a crash when LM Studio is running but has no models available.
+  RetroAI now shows a message instead of disconnecting the user.
+- Fixed disconnect handling in `CONFIG`, chat, and model selection, so a
+  client that closes the connection no longer leaves the session running or
+  writes false errors to `retroai.log`.
+- Fixed refused connections (when the server is full) staying in the node
+  list and eventually blocking every new user.
+- Fixed an error when unloading the current model failed while loading
+  another model.
+- Fixed a temperature of `0.0` being displayed as `MODEL DEFAULT`.
+- Fixed incorrect redraw when using Backspace across a line wrap in the
+  `CONFIG` prompts.
+- Pressing `N` or `P` at the end or start of the model list now shows a
+  message instead of silently redrawing the list.
+- Clearer startup messages when the Telnet port is already in use or
+  permission is denied (Linux ports below 1024).
+
+The **v2.0.1 GitHub release** includes its own separate
+`README-2.0.1.md`, which documents this specific version for users
+downloading it from the GitHub Releases section. The v2.0.0 release has its
+own `README-2.0.0.md`. These release READMEs are not required for normal
+use of the project.
+
+## Features
+
+Features introduced in v2.0.0 and available in v2.0.1:
 
 - Native LM Studio API support.
 - OpenAI-compatible API support.
@@ -91,11 +168,21 @@ project.
 
 ### Tested versions
 
-RetroAI v2.0.0 has been tested with:
+RetroAI v2.0.1 has been tested with:
 
 ```text
-LM Studio 0.4.22 (Build 1)
-Python 3.13.14
+LM Studio 0.4.30 (Build 2)
+Python 3.15.2
+telnetlib3 5.0.3
+```
+
+Tested operating systems for the RetroAI server (Python 3.15.2 on all of
+them):
+
+```text
+Windows
+macOS Tahoe 26
+Fedora 45 Linux (RetroAI server and LM Studio server)
 ```
 
 RetroAI requires Python 3 and these third-party packages:
@@ -137,6 +224,17 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python server.py
 ```
+
+### Linux and macOS: Telnet port 23
+
+On Linux, ordinary users cannot listen on ports below 1024, so the default
+Telnet port 23 may fail with `Permission denied`. Use a higher port:
+
+```text
+python server.py --telnet-port 2323
+```
+
+Then connect your Telnet client to port 2323.
 
 Do not commit `.venv` or `venv` to Git.
 
@@ -285,11 +383,12 @@ Once connected through Telnet:
 HELP      - Show available commands.
 INFO      - Show RetroAI server information and configuration.
 CONFIG    - Configure model sampling and chat settings.
+LEGACY    - Toggle legacy terminal compatibility mode.
 LOAD      - Select and load an AI model.
 CHAT      - Enter AI chat mode.
 NODES     - Show connected Telnet users.
-RESET     - Reset chat/model configuration values.
-CLEAR     - Clear the screen and conversation history.
+RESET     - Reset settings and clear conversation history.
+CLEAR     - Clear the terminal screen.
 UNLOAD    - Unload the current AI model.
 DATETIME  - Show the current server date and time.
 QUIT      - Disconnect from RetroAI.
@@ -392,15 +491,14 @@ in LM Studio and try again.
 ### Microsoft Telnet Client on Windows 10/11
 
 The Microsoft Telnet Client available as an optional Windows feature on
-Windows 10/11 may not work correctly with RetroAI in some configurations.
+Windows 10/11 is deprecated and still has some minor bugs. They sometimes
+appear when you first connect to the RetroAI server, for example minor
+display or cursor glitches in the first screens. The client can also behave
+differently depending on the configuration, for example when the RetroAI
+Telnet server runs on computer X and the client runs on computer Y.
 
-In particular, problems may occur when:
-
-- RetroAI's Telnet server is running on computer X.
-- The Microsoft Telnet Client is running on computer Y.
-- Computer Y connects to the RetroAI Telnet server on computer X.
-
-This client has caused compatibility problems during testing.
+If you see problems, use PuTTY or another Telnet client on modern
+Windows.
 
 The Telnet client versions/behavior on Windows XP, Vista, 7, 8, and 8.1
 have not been fully documented or tested for this project, so RetroAI
@@ -409,8 +507,8 @@ does not make a compatibility claim for those versions.
 ### Windows 95/98 Telnet Client
 
 Based on testing, the Microsoft Telnet Client on Windows 95/98 did not
-show the same issue observed with the optional Microsoft Telnet Client
-on modern Windows 10/11.
+show the minor initial-connection issues seen with the deprecated
+Microsoft Telnet Client on modern Windows 10/11.
 
 Windows 95/98 testing was performed in 86Box.
 
@@ -425,22 +523,29 @@ configuration.
 ### Windows 95 RTM + Microsoft Telnet Client
 
 RetroAI has been documented running through the Microsoft Telnet Client
-included with Windows 95 RTM in 86Box.
+included with Windows 95 RTM in 86Box. The Windows 95 environment connects
+to the RetroAI server over an emulated LAN network.
 
 ### MS-DOS 6.22 + mTCP Telnet
 
 RetroAI has been documented running through MS-DOS 6.22 using mTCP
-Telnet in 86Box.
+Telnet in 86Box. This environment connects at 9600 bps and works fine
+for the most part.
 
 ### Modern Windows + PuTTY
 
 RetroAI has also been tested using PuTTY as a Telnet client on a modern
 Windows system.
 
-The Windows 95 and MS-DOS demonstration environments use an emulated
-56,000-bps Hayes-compatible modem and SLIP networking in 86Box. This is
-part of the retro networking environment used for the demonstration,
-not a requirement of RetroAI itself.
+### Fedora 45 Linux
+
+The RetroAI server and the LM Studio server were tested on Fedora 45 Linux,
+with the Fedora Linux Telnet client connecting to RetroAI.
+
+### macOS Tahoe 26
+
+The RetroAI server was tested on macOS Tahoe 26 with Python 3.15.2, and
+RetroAI was used from the GTelnet client on macOS.
 
 ## Demo
 
@@ -472,10 +577,13 @@ shown in the video.
 
 The main `README.md` is the current project documentation.
 
-For the v2.0.0 release, a separate `README-2.0.0.md` is included with
-the **GitHub v2.0.0 release download**. This release README documents
-that specific version and is intended for users downloading v2.0.0
+For the v2.0.1 release, a separate `README-2.0.1.md` is included with
+the **GitHub v2.0.1 release download**. This release README documents
+that specific version and is intended for users downloading v2.0.1
 from the GitHub Releases section.
+
+The v2.0.0 release has its own `README-2.0.0.md`, included with the
+**GitHub v2.0.0 release download**.
 
 ## Project
 

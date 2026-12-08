@@ -6,6 +6,7 @@ import requests
 import platform
 import socket
 import json
+import errno
 import logging
 from pathlib import Path
 
@@ -34,14 +35,13 @@ TERMINAL_WIDTH = 78
 
 CONFIG_WIDTH = 78
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 MODELS_PER_PAGE = 5
 
 PAGER_LINES = 10
 
 DEBUG = False
-
 
 AUTHOR = "Aniruddha Ghosh"
 
@@ -83,7 +83,7 @@ model_unload = ""
 
 
 def configure_lm_server(host, port, api_key=""):
-    global LM_API_KEY, url, model_list, model_load, model_unload
+    global LM_HOST, LM_PORT, LM_API_KEY, url, model_list, model_load, model_unload
     LM_HOST = host
     LM_PORT = port
     LM_API_KEY = api_key or ""
@@ -152,6 +152,13 @@ def terminal_supports_cursor_control(writer):
     return any(name in term for name in (
         "ansi", "vt100", "vt102", "vt220", "xterm", "screen", "cygwin"
     ))
+
+async def read_char(reader):
+    """Read one character, skipping the NUL that follows CR in Telnet."""
+    while True:
+        ch = await reader.read(1)
+        if ch != "\x00":
+            return ch
 
 async def erase_input_character(writer, old_text_length, new_cmd, prompt_string):
     old_cursor_col = (len(prompt_string) + old_text_length) % TERMINAL_WIDTH
@@ -1083,8 +1090,8 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             f"|{'RetroAI Configuration':^{CONFIG_WIDTH}}|\r\n"
             f"+{'-' * CONFIG_WIDTH}+\r\n"
             + config_row("Model", model if model else "NOT LOADED")
-            + config_row("1. Temperature", temperature if temperature else "MODEL DEFAULT")
-            + config_row("2. Max Output Tokens", max_output_tokens if max_output_tokens else "MODEL DEFAULT")
+            + config_row("1. Temperature", temperature if temperature is not None else "MODEL DEFAULT")
+            + config_row("2. Max Output Tokens", max_output_tokens if max_output_tokens is not None else "MODEL DEFAULT")
             + config_row("3. Top-P", "N/A" if not model
                             else top_p if top_p is not None
                             else "MODEL DEFAULT"
@@ -1135,15 +1142,17 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
         choice = ""
 
         while True:
-            ch = await reader.read(1)
-
+            ch = await read_char(reader)
+            if not ch:
+                return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
             
             # Safely swallow complex ANSI 
             if ch == "\x1b":
-                next_char = await reader.read(1)
+                next_char = await read_char(reader)
+      
                 if next_char == "[":
                     while True:
-                        seq_char = await reader.read(1)
+                        seq_char = await read_char(reader)
                         if seq_char.isalpha() or seq_char == "~":
                             break
                 continue
@@ -1219,16 +1228,16 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             await writer.drain()
 
             while True:
-                user_input_temp_value = await reader.read(1)
+                user_input_temp_value = await read_char(reader)
 
                 if not user_input_temp_value:
-                    return
+                    return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
                 
                 if user_input_temp_value == "\x1b":
-                    next_char = await reader.read(1)
+                    next_char = await read_char(reader)
                     if next_char == "[":
                         while True:
-                            seq_char = await reader.read(1)
+                            seq_char = await read_char(reader)
                             if seq_char.isalpha() or seq_char == "~":
                                 break
                     continue
@@ -1267,7 +1276,7 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
                         if temp_no:
                             old_length = len(temp_no)
                             temp_no = temp_no[:-1]
-                            await erase_input_character(writer, old_length, choice, "Enter temperature (0.0-2.0) : ")
+                            await erase_input_character(writer, old_length, temp_no, "Enter temperature (0.0-2.0) : ")
                         continue
 
                 if ((len("Enter temperature (0.0-2.0) : ") + len(temp_no)) % TERMINAL_WIDTH == 0 and len(temp_no) > 0):
@@ -1371,16 +1380,16 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             await writer.drain()
 
             while True:
-                user_input_max_output_tokens_value = await reader.read(1) 
+                user_input_max_output_tokens_value = await read_char(reader) 
 
                 if not user_input_max_output_tokens_value:
-                            return
+                    return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
                                
                 if user_input_max_output_tokens_value == "\x1b":
-                    next_char = await reader.read(1)
+                    next_char = await read_char(reader)
                     if next_char == "[":
                         while True:
-                            seq_char = await reader.read(1)
+                            seq_char = await read_char(reader)
                             if seq_char.isalpha() or seq_char == "~":
                                 break
                     continue
@@ -1419,10 +1428,10 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
                         if max_output_tokens_value:
                             old_length = len(max_output_tokens_value)
                             max_output_tokens_value = max_output_tokens_value[:-1]
-                            await erase_input_character(writer, old_length, choice, "Enter Max Output Tokens Value (16-16384) : ")
+                            await erase_input_character(writer, old_length, max_output_tokens_value, "Enter Max Output Tokens Value (16-16384) : ")
                         continue
 
-                if ((len("Enter Max Output Tokens Value (16+) : ") + len(max_output_tokens_value)) % TERMINAL_WIDTH == 0 and len(max_output_tokens_value) > 0):
+                if ((len("Enter Max Output Tokens Value (16-16384) : ") + len(max_output_tokens_value)) % TERMINAL_WIDTH == 0 and len(max_output_tokens_value) > 0):
                     writer.write("\r\n")
     
                 writer.write(user_input_max_output_tokens_value)   # Echo typed character
@@ -1539,17 +1548,17 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             await writer.drain()
         
             while True:
-                user_input_top_p_value = await reader.read(1)
+                user_input_top_p_value = await read_char(reader)
         
                 if not user_input_top_p_value:
-                    return
+                    return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
         
                 if user_input_top_p_value == "\x1b":
-                    next_char = await reader.read(1)
+                    next_char = await read_char(reader)
         
                     if next_char == "[":
                         while True:
-                            seq_char = await reader.read(1)
+                            seq_char = await read_char(reader)
                             if seq_char.isalpha() or seq_char == "~":
                                 break
                     continue
@@ -1595,7 +1604,7 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
                             await erase_input_character(
                                 writer,
                                 old_length,
-                                choice,
+                                top_p_value,
                                 "Enter Top P Value (0.0-1.0) : "
                             )
         
@@ -1745,17 +1754,17 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             await writer.drain()
         
             while True:
-                user_input_top_k_value = await reader.read(1)
+                user_input_top_k_value = await read_char(reader)
         
                 if not user_input_top_k_value:
-                    return
+                    return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
         
                 if user_input_top_k_value == "\x1b":
-                    next_char = await reader.read(1)
+                    next_char = await read_char(reader)
         
                     if next_char == "[":
                         while True:
-                            seq_char = await reader.read(1)
+                            seq_char = await read_char(reader)
         
                             if seq_char.isalpha() or seq_char == "~":
                                 break
@@ -1803,7 +1812,7 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
                             await erase_input_character(
                                 writer,
                                 old_length,
-                                choice,
+                                top_k_value,
                                 "Enter Top K (0+) : "
                             )
         
@@ -1951,17 +1960,17 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             await writer.drain()
         
             while True:
-                user_input_min_p_value = await reader.read(1)
+                user_input_min_p_value = await read_char(reader)
         
                 if not user_input_min_p_value:
-                    return
+                    return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
         
                 if user_input_min_p_value == "\x1b":
-                    next_char = await reader.read(1)
+                    next_char = await read_char(reader)
         
                     if next_char == "[":
                         while True:
-                            seq_char = await reader.read(1)
+                            seq_char = await read_char(reader)
         
                             if seq_char.isalpha() or seq_char == "~":
                                 break
@@ -2009,7 +2018,7 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
                             await erase_input_character(
                                 writer,
                                 old_length,
-                                choice,
+                                min_p_value,
                                 "Enter Min P Value (0.0-1.0) : "
                             )
         
@@ -2158,17 +2167,17 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
             await writer.drain()
         
             while True:
-                user_input_repeat_penalty_value = await reader.read(1)
+                user_input_repeat_penalty_value = await read_char(reader)
         
                 if not user_input_repeat_penalty_value:
-                    return
+                    return temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, show_reasoning
         
                 if user_input_repeat_penalty_value == "\x1b":
-                    next_char = await reader.read(1)
+                    next_char = await read_char(reader)
         
                     if next_char == "[":
                         while True:
-                            seq_char = await reader.read(1)
+                            seq_char = await read_char(reader)
         
                             if seq_char.isalpha() or seq_char == "~":
                                 break
@@ -2221,7 +2230,7 @@ async def config_menu(reader, writer, model, model_instance_id, temperature, max
                             await erase_input_character(
                                 writer,
                                 old_length,
-                                choice,
+                                repeat_penalty_value,
                                 "Enter Repeat Penalty Value (0.1-2.0) : "
                             )
         
@@ -2375,6 +2384,14 @@ async def select_an_ai_model(reader, writer, legacy_terminal, model, model_insta
                 await writer.drain()
                 return model, model_instance_id, temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, previous_response_id
             
+            if not models:
+                writer.write(
+                    "\r\nNo AI models were found in LM Studio.\r\n"
+                    "Download a model in LM Studio and try again.\r\n"
+                )
+                await writer.drain()
+                return model, model_instance_id, temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, previous_response_id
+            
             page = 0
         
             while True:
@@ -2389,17 +2406,17 @@ async def select_an_ai_model(reader, writer, legacy_terminal, model, model_insta
 
                     while True:
 
-                        ch = await reader.read(1)
+                        ch = await read_char(reader)
 
                         if not ch:
                             return model, model_instance_id, temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, previous_response_id
                         
                         # Safely swallow complex ANSI 
                         if ch == "\x1b":
-                            next_char = await reader.read(1)
+                            next_char = await read_char(reader)
                             if next_char == "[":
                                 while True:
-                                    seq_char = await reader.read(1)
+                                    seq_char = await read_char(reader)
                                     if seq_char.isalpha() or seq_char == "~":
                                         break
                             continue
@@ -2460,12 +2477,28 @@ async def select_an_ai_model(reader, writer, legacy_terminal, model, model_insta
 
                         if (page + 1) * MODELS_PER_PAGE < len(models):
                             page += 1
+                        
+                        else:
+                            total_pages = (len(models) + MODELS_PER_PAGE - 1) // MODELS_PER_PAGE
+                            if total_pages == 1:
+                                writer.write("\r\nThere is only one page of models.\r\n")
+                            else:
+                                writer.write("\r\nYou are already on the last page.\r\n")
+                            await writer.drain()
         
                     elif choice == "P":
 
                         if page > 0:
                             page -= 1
-        
+                        
+                        else:
+                            total_pages = (len(models) + MODELS_PER_PAGE - 1) // MODELS_PER_PAGE
+                            if total_pages == 1:
+                                writer.write("\r\nThere is only one page of models.\r\n")
+                            else:
+                                writer.write("\r\nYou are already on the first page.\r\n")
+                            await writer.drain()
+
                     elif choice.isdigit():
                        
                         selected = int(choice)
@@ -2490,13 +2523,14 @@ async def select_an_ai_model(reader, writer, legacy_terminal, model, model_insta
                                 print("new_model =", repr(new_model))
 
                             writer.write("\r\n")
-
+                            task = None
                             try:
                                 use_crlf  = False
                                 if model_instance_id:
                                     task0 = asyncio.create_task(model_processing_animation(writer, 'UNLOADING_MODEL', old_model))
                                     unload_result =  await asyncio.to_thread(unload_model, model_instance_id)
                                     if not unload_result:
+                                        task0.cancel() 
                                         writer.write(
                                             f"Failed to unload current model '{old_model}'.\r\n"
                                         )
@@ -2599,11 +2633,12 @@ async def select_an_ai_model(reader, writer, legacy_terminal, model, model_insta
                                         "See retroai.log for the full error details..\r\n"
                                     )
                             finally:
-                                task.cancel()
-                                try:
-                                    await task
-                                except asyncio.CancelledError:
-                                    pass
+                                if task is not None:
+                                    task.cancel()
+                                    try:
+                                        await task
+                                    except asyncio.CancelledError:
+                                        pass
                         else:
                             writer.write("\r\nInvalid model number. Please select a listed model.\r\n")
                                     
@@ -2702,6 +2737,7 @@ async def unload(writer, model, model_instance_id, temperature, max_output_token
                     writer.write("\r\n")
                     
                     if not unload_result:
+                        
                         writer.write(
                             f"\r\nFailed to unload current model '{model}'.\r\n"
                         )
@@ -2796,14 +2832,17 @@ async def chat(reader, writer, model, model_instance_id, system_prompt, temperat
         chat = ""
         
         while True:
-            chat_input = await reader.read(1)
+            chat_input = await read_char(reader)
+            
+            if not chat_input:
+                return model, model_instance_id, temperature, max_output_tokens, top_p, top_k, min_p, repeat_penalty, previous_response_id
             
             # Safely swallow complex ANSI 
             if chat_input == "\x1b":
-                next_char = await reader.read(1)
+                next_char = await read_char(reader)
                 if next_char == "[":
                     while True:
-                        seq_char = await reader.read(1)
+                        seq_char = await read_char(reader)
                         if seq_char.isalpha() or seq_char == "~":
                             break
                 continue
@@ -3382,7 +3421,7 @@ async def stream_page_break(reader, writer):
     writer.write("\r\n-- More -- Press any key to continue --")
     await writer.drain()
 
-    key = await reader.read(1)
+    key = await read_char(reader)
     if not key:
         return False
 
@@ -3420,7 +3459,7 @@ async def legacy_page_break(reader, writer):
     await writer.drain()
 
     while True:
-        key = await reader.read(1)
+        key = await read_char(reader)
 
         if not key:
             return False
@@ -3511,10 +3550,11 @@ async def shell(reader, writer):
     if not ALLOW_UNLIMITED_USERS and len(CONNECTED_NODES) > MAX_USERS:
         writer.write(
             "\r\nRetroAI server is full.\r\n"
-            "Maximum users: 10.\r\n"
+            f"Maximum users: {MAX_USERS}.\r\n"
             "Connection refused.\r\n"
         )
         await writer.drain()
+        CONNECTED_NODES.pop(node_id, None)   
         writer.close()
         await writer.wait_closed()
         return
@@ -3566,7 +3606,7 @@ async def shell(reader, writer):
                 cmd = ""
 
                 while True:
-                    ch = await reader.read(1)
+                    ch = await read_char(reader)
 
                   
 
@@ -3578,10 +3618,10 @@ async def shell(reader, writer):
                     
                     # Safely swallow complex ANSI 
                     if ch == "\x1b":
-                        next_char = await reader.read(1)
+                        next_char = await read_char(reader)
                         if next_char == "[":
                             while True:
-                                seq_char = await reader.read(1)
+                                seq_char = await read_char(reader)
                                 if seq_char.isalpha() or seq_char == "~":
                                     break
                         continue
@@ -3969,7 +4009,7 @@ async def main():
         )
     
     except OSError as e:
-        if e.errno == 10048:
+        if e.errno in (errno.EADDRINUSE, 10048): #Non Linux OS
             print()
             print("ERROR: Unable to start the RetroAI Telnet server.")
             print(f"Port {TELNET_PORT} is already in use.")
@@ -3978,6 +4018,17 @@ async def main():
             print()
             print(f"Choose another port with --telnet-port, for example:")
             print(f"  python server.py --telnet-port 2323")
+            print()
+            print("RetroAI stopped.")
+            return
+        if e.errno == errno.EACCES: #Linux
+            print()
+            print("ERROR: Unable to start the RetroAI Telnet server.")
+            print(f"Permission denied for port {TELNET_PORT}.")
+            print("On Linux, ports below 1024 need special permission.")
+            print()
+            print("Choose a higher port with --telnet-port, for example:")
+            print("  python server.py --telnet-port 2323")
             print()
             print("RetroAI stopped.")
             return
